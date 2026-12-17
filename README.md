@@ -17,12 +17,13 @@ RLS ist aktiviert: Anonyme und angemeldete Clients dürfen alle Highscores lesen
 
 ## Test: Löschen muss scheitern
 
-Führe im Supabase SQL Editor nach der Migration aus (der Testeintrag muss danach bestehen bleiben):
+Lege nach der Migration kurz einen Testscore über das Spiel an und führe im Terminal aus:
 
-```sql
-insert into public.highscores (name, punkte) values ('RLS-Löschtest', 1);
-set local role anon;
-delete from public.highscores where name = 'RLS-Löschtest';
+```bash
+curl -i -X DELETE \
+  'https://xajqoqggwtnzwmilpamo.supabase.co/rest/v1/highscores?name=eq.DEIN-TESTNAME' \
+  -H 'apikey: DEIN_PUBLISHABLE_KEY' \
+  -H 'Authorization: Bearer DEIN_PUBLISHABLE_KEY'
 ```
 
-Erwartung: Die Abfrage wird wegen fehlender `DELETE`-Berechtigung abgewiesen. Alternativ zeigt die Browser-Konsole bei einem Versuch über den Publishable Key einen Fehler. (Den Testeintrag kannst du anschließend als Admin im Table Editor entfernen.)
+Erwartung: Ein `401`/Berechtigungsfehler; der Score bleibt im Table Editor bestehen. (Den Testeintrag kannst du anschließend als Admin im Table Editor entfernen.)
